@@ -1,0 +1,2 @@
+- Keep language preferences in a shared React provider with browser storage and an English SSR fallback, so every page updates consistently without hydration mismatches.
+- Use one language-aware speech module for all test sequences, with language included in audio cache keys to prevent replaying clips from another language.
