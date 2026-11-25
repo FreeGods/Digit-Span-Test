@@ -1,0 +1,5 @@
+FreeSWITCH Sounds - original digit recordings (0-9), CC BY 3.0
+https://creativecommons.org/licenses/by/3.0/
+Source: https://github.com/freeswitch/freeswitch-sounds/tree/0c9642c28de78728544f3ed988ec450cfddab9e6
+Portuguese (Brazil): Karina, Copyright 2011 Wireless Mundi S.L. See pt/LICENSE.
+English (US): Callie. See en/LICENSE.

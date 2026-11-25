@@ -1,3 +1,4 @@
+import { VoiceAnswer } from "@/components/VoiceAnswer";
 import { useLanguage } from "@/components/LanguageProvider";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -32,7 +33,7 @@ type Phase = "edit" | "presenting" | "answer" | "feedback" | "result";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function CustomPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [test, setTest] = useState<CustomTest>({ kind: "forward", rounds: ["", "", ""] });
   const [mode, setMode] = useState<"visual" | "audio">("visual");
   const [phase, setPhase] = useState<Phase>("edit");
@@ -87,7 +88,7 @@ function CustomPage() {
     setRound(i);
     setAnswer("");
     setPhase("presenting");
-    if (mode === "audio") setVoiceError(await preloadVoice(s));
+    if (mode === "audio") setVoiceError(await preloadVoice(s, language));
     await wait(700);
     for (const d of s) {
       if (cancelled.current) return;
@@ -95,11 +96,11 @@ function CustomPage() {
         setShown(d); await wait(800); setShown(null); await wait(200);
       } else {
         const t = Date.now();
-        await speakItem(d);
+        await speakItem(d, language);
         await wait(Math.max(200, 1000 - (Date.now() - t)));
       }
     }
-    setPhase("answer");
+    if (!cancelled.current) setPhase("answer");
   }
 
   function start() {
@@ -208,6 +209,7 @@ function CustomPage() {
               <input autoFocus value={answer} inputMode={test.kind === "lns" ? "text" : "numeric"}
                 onChange={(e) => setAnswer(parseSequence(e.target.value, test.kind).join(""))}
                 className="w-full rounded-xl border-2 border-input bg-background px-4 py-4 text-center font-display text-4xl tracking-[0.4em] outline-none focus:border-primary" />
+              <VoiceAnswer letters={test.kind === "lns"} onAnswer={setAnswer} />
               <button disabled={!answer} className={`mt-6 w-full ${btn}`}>{t("Confirmar")}</button>
             </form>
           </div>

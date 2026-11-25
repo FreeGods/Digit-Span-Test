@@ -1,11 +1,11 @@
 import { useLanguage } from "@/components/LanguageProvider";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import { DEFAULT_MODEL, loadVoiceConfig, saveVoiceConfig } from "@/lib/voice-config";
 import { fishTts } from "@/lib/fish-tts.functions";
 import { Button } from "@/components/ui/button";
-import { browserSpeak } from "@/lib/speech";
+import { speakItem, stopSpeech } from "@/lib/speech";
 import { itemText } from "@/lib/language";
 
 export const Route = createFileRoute("/config")({
@@ -30,6 +30,9 @@ function ConfigPage() {
   const [status, setStatus] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
 
+  const preview = useRef(0);
+  useEffect(() => () => { preview.current++; stopSpeech(); }, [language]);
+
   useEffect(() => {
     const c = loadVoiceConfig();
     setToken(c.token);
@@ -49,7 +52,11 @@ function ConfigPage() {
     try {
       const text = ["1", "2", "3"].map((item) => itemText(item, language)).join(", ");
       if (!token.trim()) {
-        await browserSpeak(text);
+        const run = ++preview.current;
+        for (const digit of ["1", "2", "3"]) {
+          if (preview.current !== run) return;
+          await speakItem(digit, language, { token: "", voiceId: "", model });
+        }
         setStatus("Funcionou!");
         return;
       }
@@ -85,7 +92,7 @@ function ConfigPage() {
         </label>
         <h3 className="mt-10 text-2xl font-bold">{t("Voz do modo áudio")}</h3>
         <p className="mt-3 text-muted-foreground">
-          {t("Use sua conta do Fish Audio para escolher a voz. Os dados ficam salvos só neste navegador. Deixe em branco para usar a voz padrão do aparelho.")}
+          {t("Os dígitos usam a voz gravada de Karina em português e Callie em inglês. Para usar outra voz, configure o Fish Audio.")}
         </p>
         <form onSubmit={save} className="mt-8 space-y-5 rounded-3xl border bg-card p-8">
           <label className="block">
@@ -110,6 +117,7 @@ function ConfigPage() {
           </div>
           {status && <p role="status" className="text-sm text-muted-foreground">{t(status)}</p>}
         </form>
+        <a className="mt-4 block text-sm underline" href="/audio/CREDITS.txt">{t("Créditos das vozes")}</a>
       </div>
     </main>
   );

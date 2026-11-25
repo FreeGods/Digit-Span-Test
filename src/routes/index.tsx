@@ -1,3 +1,4 @@
+import { VoiceAnswer } from "@/components/VoiceAnswer";
 import { useLanguage } from "@/components/LanguageProvider";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteNav } from "@/components/SiteNav";
@@ -41,7 +42,7 @@ const TESTS: { v: Direction; l: string; d: string }[] = [
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function Index() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [direction, setDirection] = useState<Direction>("forward");
   const [mode, setMode] = useState<Mode>("visual");
@@ -76,7 +77,7 @@ function Index() {
     setSeq(s);
     setAnswer("");
     setPhase("presenting");
-    if (mode === "audio") setVoiceError(await preloadVoice(s));
+    if (mode === "audio") setVoiceError(await preloadVoice(s, language));
     await wait(700);
     for (const d of s) {
       if (cancelled.current) return;
@@ -87,11 +88,11 @@ function Index() {
         await wait(200);
       } else {
         const t = Date.now();
-        await speakItem(d);
+        await speakItem(d, language);
         await wait(Math.max(200, 1000 - (Date.now() - t)));
       }
     }
-    setPhase("answer");
+    if (!cancelled.current) setPhase("answer");
   }
 
   function start() {
@@ -215,6 +216,7 @@ function Index() {
                 onChange={(e) => setAnswer(direction === "lns" ? e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "") : e.target.value.replace(/\D/g, ""))}
                 className="w-full rounded-xl border-2 border-input bg-background px-4 py-4 text-center font-display text-4xl tracking-[0.4em] outline-none focus:border-primary"
               />
+              <VoiceAnswer letters={direction === "lns"} onAnswer={setAnswer} />
               <button disabled={!answer} className="mt-6 w-full rounded-xl bg-primary py-3 font-medium text-primary-foreground disabled:opacity-40">{t("Confirmar")}</button>
             </form>
           </Card>
